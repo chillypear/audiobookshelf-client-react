@@ -6,6 +6,7 @@ const folders = ['/new', '/audiobooks'].map((fullPath, index) => ({ id: `folder-
 const libraryItem = { id: 'book', libraryId: 'lib', path: '/new/rip' } as BookLibraryItem
 const movedItem = { ...libraryItem, path: '/audiobooks/Jane Doe/Alone' } as BookLibraryItem
 const plan: OrganizePlan = {
+  template: '{author}/{title}',
   currentPath: '/new/rip',
   newPath: movedItem.path,
   isOrganized: false,
@@ -41,7 +42,7 @@ describe('<OrganizePanel />', () => {
     cy.contains('Alone.m4b')
     cy.contains('A warning')
     cy.contains('button', 'Organize').click()
-    cy.wait('@organize').its('request.body').should('deep.equal', { libraryFolderId: 'folder-1' })
+    cy.wait('@organize').its('request.body').should('deep.equal', { libraryFolderId: 'folder-1', template: '{author}/{title}' })
     cy.contains('Done. The book is now in /audiobooks/Jane Doe/Alone')
     cy.contains('Cleanup failed')
     cy.contains('A warning').should('not.exist')

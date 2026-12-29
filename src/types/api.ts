@@ -1499,6 +1499,7 @@ export interface M4bEncodeOptions {
 
 /** Where the files of a book go when it is organized. `moves` has absolute paths and only files whose path changes. */
 export interface OrganizePlan {
+  template?: string
   currentPath: string | null
   newPath: string | null
   /** Every file is already where it belongs */
@@ -1507,6 +1508,42 @@ export interface OrganizePlan {
   warnings: string[]
   /** Reasons why the book can't be organized, or why organizing it failed */
   errors: { code: string; message: string }[]
+}
+
+export interface OrganizeSettings {
+  /** Used for every book */
+  template: string
+  defaultTemplate: string
+  /** Names that a template can use */
+  fields: string[]
+  examples: string[]
+  error: string | null
+}
+
+export type OrganizeBatchPlan = Omit<OrganizePlan, 'moves' | 'template'> & { libraryItemId: string; title: string }
+
+/** `newPath` is what the preview showed. The server skips the book if it would now go somewhere else. */
+export interface OrganizeBatchBook {
+  libraryItemId: string
+  newPath: string
+}
+
+export interface OrganizeBatchPreview {
+  template: string
+  total: number
+  books: OrganizeBatchPlan[]
+}
+
+export interface OrganizeBatchStatus {
+  libraryId: string
+  isRunning: boolean
+  isCanceled: boolean
+  /** Stopped by itself, because one book after another failed */
+  isStopped: boolean
+  total: number
+  done: number
+  moved: number
+  problems: { libraryItemId: string; title: string; message: string }[]
 }
 
 export interface Task {

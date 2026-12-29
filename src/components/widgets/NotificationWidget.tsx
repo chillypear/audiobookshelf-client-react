@@ -22,6 +22,8 @@ function getTaskActionLink(task: Task, fallbackLibraryId?: string): string {
       return libraryId && libraryItemId ? `/library/${libraryId}/item/${libraryItemId}/tools?tool=m4b` : ''
     case 'embed-metadata':
       return libraryId && libraryItemId ? `/library/${libraryId}/item/${libraryItemId}/tools?tool=embed` : ''
+    case 'organize-library':
+      return '/settings/organize'
     case 'scan-item':
       return libraryId && libraryItemId ? `/library/${libraryId}/item/${libraryItemId}` : ''
     case 'batch-item-scan':

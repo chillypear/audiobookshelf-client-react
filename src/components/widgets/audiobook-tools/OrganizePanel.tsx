@@ -5,9 +5,10 @@ import Dropdown from '@/components/ui/Dropdown'
 import Alert from '@/components/widgets/Alert'
 import { InfoNote } from '@/components/widgets/audiobook-tools/ToolsInfoNotes'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
-import { organizeLibraryItem, previewOrganize } from '@/lib/organize'
+import { getStoredOrganizeFolder, organizeLibraryItem, previewOrganize, storeOrganizeFolder } from '@/lib/organize'
 import { mergeClasses } from '@/lib/merge-classes'
 import type { BookLibraryItem, LibraryFolder, OrganizePlan } from '@/types/api'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 interface OrganizePanelProps {
@@ -22,8 +23,6 @@ type Outcome =
   | { kind: 'failed'; messages: string[] }
   /** The connection was lost during the move. `libraryItem` is the book as it was before. */
   | { kind: 'unknown'; newPath: string; libraryItem: BookLibraryItem }
-
-const folderStorageKey = (libraryId: string) => `organizeFolder-${libraryId}`
 
 /** Path of a file inside the book's folder. A loose book has no folder: its path is the file itself. */
 function pathInside(folderPath: string, filePath: string) {
@@ -61,8 +60,8 @@ export default function OrganizePanel({ libraryItem, folders }: OrganizePanelPro
 
   // Never guess the first time: the wrong folder would organize books into the incoming folder
   useEffect(() => {
-    const storedId = localStorage.getItem(folderStorageKey(libraryId))
-    if (folders.some((folder) => folder.id === storedId)) setFolderId(storedId)
+    const storedId = getStoredOrganizeFolder(libraryId, folders)
+    if (storedId) setFolderId(storedId)
   }, [folders, libraryId])
 
   // The book is a new object after every change, and a preview from before the change may be wrong
@@ -74,7 +73,7 @@ export default function OrganizePanel({ libraryItem, folders }: OrganizePanelPro
 
   const handleFolderChange = (value: string | number) => {
     setFolderId(String(value))
-    localStorage.setItem(folderStorageKey(libraryId), String(value))
+    storeOrganizeFolder(libraryId, String(value))
     setPreview(null)
     setOutcome(null)
   }
@@ -98,7 +97,7 @@ export default function OrganizePanel({ libraryItem, folders }: OrganizePanelPro
     const { newPath } = plan
     setAction('organize')
     setOutcome(null)
-    const response = await organizeLibraryItem(libraryItemId, folderId)
+    const response = await organizeLibraryItem(libraryItemId, folderId, plan.template)
     if (response.kind === 'unknown') {
       setOutcome({ kind: 'unknown', newPath, libraryItem })
     } else if (response.kind === 'refused') {
@@ -217,7 +216,15 @@ export default function OrganizePanel({ libraryItem, folders }: OrganizePanelPro
       ) : null}
 
       <div>
-        <InfoNote>{t('MessageOrganizeDescription')}</InfoNote>
+        <InfoNote>
+          {t.rich('MessageOrganizeLayoutLink', {
+            a: (chunks) => (
+              <Link href="/settings/organize" className="underline">
+                {chunks}
+              </Link>
+            )
+          })}
+        </InfoNote>
         <InfoNote>{t('MessageOrganizeFileNames')}</InfoNote>
       </div>
     </div>
