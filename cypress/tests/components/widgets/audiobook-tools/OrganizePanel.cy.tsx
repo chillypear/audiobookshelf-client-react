@@ -1,5 +1,6 @@
 import OrganizePanel from '@/components/widgets/audiobook-tools/OrganizePanel'
 import type { BookLibraryItem, OrganizePlan } from '@/types/api'
+import { useState } from 'react'
 
 const folders = ['/new', '/audiobooks'].map((fullPath, index) => ({ id: `folder-${index}`, fullPath, libraryId: 'lib', updatedAt: 0 }))
 const libraryItem = { id: 'book', libraryId: 'lib', path: '/new/rip' } as BookLibraryItem
@@ -14,7 +15,7 @@ const plan: OrganizePlan = {
 }
 
 describe('<OrganizePanel />', () => {
-  const mountPanel = (item = libraryItem) => cy.mount(<OrganizePanel libraryItem={item} folders={folders} />)
+  const mountPanel = () => cy.mount(<OrganizePanel libraryItem={libraryItem} folders={folders} />)
   const stubPreview = (body: object) => cy.intercept('POST', '**/internal-api/items/book/organize/preview', { body }).as('preview')
   const openPreview = () => {
     cy.contains('button', 'Preview').click()
@@ -54,23 +55,34 @@ describe('<OrganizePanel />', () => {
     cy.contains('button', 'Organize').should('not.exist')
   })
 
+  /** Has a button that replaces the book, as a socket event does */
+  function PanelWithUpdate({ updatedItem }: { updatedItem: BookLibraryItem }) {
+    const [item, setItem] = useState(libraryItem)
+    return (
+      <>
+        <button onClick={() => setItem(updatedItem)}>Update book</button>
+        <OrganizePanel libraryItem={item} folders={folders} />
+      </>
+    )
+  }
+
   it('drops the preview when the book changes', () => {
     stubPreview(plan)
-    mountPanel().then(({ rerender }) => {
-      openPreview()
-      cy.contains('button', 'Organize').then(() => rerender(<OrganizePanel libraryItem={{ ...libraryItem }} folders={folders} />))
-      cy.contains('button', 'Organize').should('not.exist')
-    })
+    cy.mount(<PanelWithUpdate updatedItem={{ ...libraryItem }} />)
+    openPreview()
+    cy.contains('button', 'Organize').should('exist')
+    cy.contains('button', 'Update book').click()
+    cy.contains('button', 'Organize').should('not.exist')
   })
 
   it('does not call a lost connection a failure, and notices when the move is done', () => {
     stubPreview(plan)
     cy.intercept('POST', '**/internal-api/items/book/organize', { statusCode: 504, body: 'Gateway timeout' })
-    mountPanel().then(({ rerender }) => {
-      openPreview()
-      cy.contains('button', 'Organize').click()
-      cy.contains('The connection was lost').then(() => rerender(<OrganizePanel libraryItem={movedItem} folders={folders} />))
-      cy.contains('Done. The book is now in')
-    })
+    cy.mount(<PanelWithUpdate updatedItem={movedItem} />)
+    openPreview()
+    cy.contains('button', 'Organize').click()
+    cy.contains('The connection was lost')
+    cy.contains('button', 'Update book').click()
+    cy.contains('Done. The book is now in')
   })
 })
