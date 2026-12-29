@@ -6,6 +6,7 @@ import Alert from '@/components/widgets/Alert'
 import ConfirmDialog from '@/components/widgets/ConfirmDialog'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { getStoredOrganizeFolder, storeOrganizeFolder } from '@/lib/organize'
+import { summarizeOrganizeBatch, type OrganizeBatchProblem, type OrganizeBatchSummary } from '@/lib/organizeBatch'
 import type { Library, OrganizeBatchPlan, OrganizeBatchStatus } from '@/types/api'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import { cancelOrganizeLibrary, getOrganizeLibraryStatus, organizeLibrary, previewOrganizeLibrary } from './actions'
@@ -14,31 +15,8 @@ const PREVIEW_PAGE_SIZE = 50
 const STATUS_INTERVAL_MS = 2000
 const ALL_FOLDERS = 'all'
 
-interface Preview {
+interface Preview extends OrganizeBatchSummary {
   template: string
-  toMove: OrganizeBatchPlan[]
-  problems: { libraryItemId: string; title: string; message: string }[]
-  organizedCount: number
-}
-
-/** Two books that would get the same folder don't conflict yet on disk, so the server can't see it in the preview */
-function toPreview(template: string, books: OrganizeBatchPlan[], sameFolderMessage: string): Preview {
-  const preview: Preview = { template, toMove: [], problems: [], organizedCount: 0 }
-  const takenPaths = new Set<string>()
-  for (const book of books) {
-    const addProblem = (message: string) => preview.problems.push({ libraryItemId: book.libraryItemId, title: book.title, message })
-    if (book.errors.length) {
-      addProblem(book.errors.map((error) => error.message).join('. '))
-    } else if (book.isOrganized) {
-      preview.organizedCount++
-    } else if (book.newPath) {
-      const key = book.newPath.normalize('NFC').toLowerCase()
-      if (takenPaths.has(key)) addProblem(sameFolderMessage)
-      else preview.toMove.push(book)
-      takenPaths.add(key)
-    }
-  }
-  return preview
 }
 
 function BookList({ title, children }: { title: string; children: ReactNode }) {
@@ -50,7 +28,7 @@ function BookList({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function ProblemList({ title, problems }: { title: string; problems: Preview['problems'] }) {
+function ProblemList({ title, problems }: { title: string; problems: OrganizeBatchProblem[] }) {
   if (!problems.length) return null
   return (
     <BookList title={title}>
@@ -138,7 +116,11 @@ export default function OrganizeLibraryClient({ libraries, initialStatus }: { li
         data.books.forEach((book) => books.set(book.libraryItemId, book))
         setPreviewProgress(`${total ? Math.min(100, Math.round(((offset + PREVIEW_PAGE_SIZE) / total) * 100)) : 100}%`)
       }
-      setPreview(toPreview(template!, [...books.values()], t('MessageOrganizeSameFolder')))
+      const summary = summarizeOrganizeBatch([...books.values()], {
+        sameFolder: t('MessageOrganizeSameFolder'),
+        blockerStays: (title) => t('MessageOrganizeBlockerStays', { title })
+      })
+      setPreview({ template: template!, ...summary })
     } catch (error) {
       if (previewId.current !== id) return
       console.error('Failed to preview library', error)

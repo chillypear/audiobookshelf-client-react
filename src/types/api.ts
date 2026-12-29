@@ -1506,8 +1506,8 @@ export interface OrganizePlan {
   isOrganized: boolean
   moves: { from: string; to: string }[]
   warnings: string[]
-  /** Reasons why the book can't be organized, or why organizing it failed */
-  errors: { code: string; message: string }[]
+  /** Reasons why the book can't be organized, or why organizing it failed. `blockedBy` has the ids of the books at the new location. */
+  errors: { code: string; message: string; blockedBy?: string[] }[]
 }
 
 export interface OrganizeSettings {
