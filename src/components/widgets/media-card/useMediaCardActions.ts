@@ -295,6 +295,8 @@ export function useMediaCardActions({
         router.push(`/library/${libraryItem.libraryId}/item/${libraryItem.id}/tools?tool=m4b`)
       } else if (action === 'embedMetadata') {
         router.push(`/library/${libraryItem.libraryId}/item/${libraryItem.id}/tools?tool=embed`)
+      } else if (action === 'organize') {
+        router.push(`/library/${libraryItem.libraryId}/item/${libraryItem.id}/tools?tool=organize`)
       } else if (action === 'download') {
         if (isPodcast && !episode) {
           openPodcastDeviceDownloadConfirm({
@@ -586,7 +588,11 @@ export function useMediaCardActions({
       toolSubitems.push({ text: t('ButtonManageTracks'), func: 'manageTracks' })
     }
     if (userIsAdminOrUp && isBookMediaWithTracks(media)) {
-      toolSubitems.push({ text: t('LabelToolsMakeM4b'), func: 'makeM4b' }, { text: t('LabelToolsEmbedMetadata'), func: 'embedMetadata' })
+      toolSubitems.push(
+        { text: t('LabelToolsMakeM4b'), func: 'makeM4b' },
+        { text: t('LabelToolsEmbedMetadata'), func: 'embedMetadata' },
+        { text: t('LabelToolsOrganize'), func: 'organize' }
+      )
     }
     if (toolSubitems.length) {
       items.push({ text: t('HeaderTools'), subitems: toolSubitems })

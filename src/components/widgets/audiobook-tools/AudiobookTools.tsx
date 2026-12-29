@@ -9,16 +9,18 @@ import ChaptersPreviewTable from '@/components/widgets/audiobook-tools/ChaptersP
 import EmbedMetadataPanel from '@/components/widgets/audiobook-tools/EmbedMetadataPanel'
 import M4bEncodePanel from '@/components/widgets/audiobook-tools/M4bEncodePanel'
 import MetadataPreviewTable from '@/components/widgets/audiobook-tools/MetadataPreviewTable'
+import OrganizePanel from '@/components/widgets/audiobook-tools/OrganizePanel'
 import ToolsInfoNotes from '@/components/widgets/audiobook-tools/ToolsInfoNotes'
-import { useAudiobookTools } from '@/hooks/useAudiobookTools'
+import { toAudiobookTool, useAudiobookTools } from '@/hooks/useAudiobookTools'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
-import type { BookLibraryItem } from '@/types/api'
+import type { BookLibraryItem, LibraryFolder } from '@/types/api'
 
 interface AudiobookToolsProps {
   libraryItem: BookLibraryItem
+  folders: LibraryFolder[]
 }
 
-export default function AudiobookTools({ libraryItem: initialLibraryItem }: AudiobookToolsProps) {
+export default function AudiobookTools({ libraryItem: initialLibraryItem, folders }: AudiobookToolsProps) {
   const t = useTypeSafeTranslations()
 
   const tools = useAudiobookTools({ initialLibraryItem })
@@ -38,73 +40,81 @@ export default function AudiobookTools({ libraryItem: initialLibraryItem }: Audi
               items={tools.toolDropdownItems}
               disabled={tools.processing}
               className="max-w-sm"
-              onChange={(value) => tools.setSelectedTool(value === 'm4b' ? 'm4b' : 'embed')}
+              onChange={(value) => tools.setSelectedTool(toAudiobookTool(value))}
             />
           </div>
         }
       />
 
-      <div className="mb-2 flex justify-center">
-        <div className="w-full max-w-2xl">
-          <p className="text-lg">{t('HeaderMetadataToEmbed')}</p>
+      {tools.isOrganizeTool ? (
+        <div className="mx-auto w-full max-w-4xl">
+          <OrganizePanel libraryItem={tools.libraryItem} folders={folders} />
         </div>
-        <div className="w-full max-w-2xl" />
-      </div>
+      ) : (
+        <>
+          <div className="mb-2 flex justify-center">
+            <div className="w-full max-w-2xl">
+              <p className="text-lg">{t('HeaderMetadataToEmbed')}</p>
+            </div>
+            <div className="w-full max-w-2xl" />
+          </div>
 
-      <div className="flex flex-wrap justify-center gap-4 lg:flex-nowrap">
-        <div className="w-full max-w-2xl">
-          <MetadataPreviewTable metadataObject={tools.metadataObject} />
-        </div>
-        <div className="w-full max-w-2xl">
-          <ChaptersPreviewTable chapters={tools.metadataChapters} />
-        </div>
-      </div>
+          <div className="flex flex-wrap justify-center gap-4 lg:flex-nowrap">
+            <div className="w-full max-w-2xl">
+              <MetadataPreviewTable metadataObject={tools.metadataObject} />
+            </div>
+            <div className="w-full max-w-2xl">
+              <ChaptersPreviewTable chapters={tools.metadataChapters} />
+            </div>
+          </div>
 
-      <div className="bg-foreground/10 my-8 h-px w-full" />
+          <div className="bg-foreground/10 my-8 h-px w-full" />
 
-      <div className="mx-auto w-full max-w-4xl">
-        {tools.isEmbedTool ? (
-          <EmbedMetadataPanel
-            isMetadataEmbedQueued={tools.isMetadataEmbedQueued}
-            queuedEmbedCount={tools.queuedEmbedCount}
-            processing={tools.processing}
-            progress={tools.progress}
-            isTaskFinished={tools.isTaskFinished}
-            taskFailed={tools.taskFailed}
-            taskError={tools.taskError}
-            shouldBackupAudioFiles={tools.shouldBackupAudioFiles}
-            onBackupChange={tools.toggleBackupAudioFiles}
-            onStartEmbed={tools.handleEmbedClick}
-          />
-        ) : (
-          <M4bEncodePanel
-            tracks={tools.tracks}
-            processing={tools.processing}
-            progress={tools.progress}
-            isTaskFinished={tools.isTaskFinished}
-            taskFailed={tools.taskFailed}
-            taskError={tools.taskError}
-            isCancelingEncode={tools.isCancelingEncode}
-            encodeTaskHasEncodingOptions={tools.encodeTaskHasEncodingOptions}
-            encodingOptions={tools.encodingOptions}
-            onEncodingOptionsChange={tools.handleEncodingOptionsChange}
-            onStartEncode={tools.handleEncodeM4bClick}
-            onCancelEncode={tools.handleCancelEncodeClick}
-          />
-        )}
+          <div className="mx-auto w-full max-w-4xl">
+            {tools.isEmbedTool ? (
+              <EmbedMetadataPanel
+                isMetadataEmbedQueued={tools.isMetadataEmbedQueued}
+                queuedEmbedCount={tools.queuedEmbedCount}
+                processing={tools.processing}
+                progress={tools.progress}
+                isTaskFinished={tools.isTaskFinished}
+                taskFailed={tools.taskFailed}
+                taskError={tools.taskError}
+                shouldBackupAudioFiles={tools.shouldBackupAudioFiles}
+                onBackupChange={tools.toggleBackupAudioFiles}
+                onStartEmbed={tools.handleEmbedClick}
+              />
+            ) : (
+              <M4bEncodePanel
+                tracks={tools.tracks}
+                processing={tools.processing}
+                progress={tools.progress}
+                isTaskFinished={tools.isTaskFinished}
+                taskFailed={tools.taskFailed}
+                taskError={tools.taskError}
+                isCancelingEncode={tools.isCancelingEncode}
+                encodeTaskHasEncodingOptions={tools.encodeTaskHasEncodingOptions}
+                encodingOptions={tools.encodingOptions}
+                onEncodingOptionsChange={tools.handleEncodingOptionsChange}
+                onStartEncode={tools.handleEncodeM4bClick}
+                onCancelEncode={tools.handleCancelEncodeClick}
+              />
+            )}
 
-        <ToolsInfoNotes
-          selectedTool={tools.selectedTool}
-          libraryItemRelPath={tools.libraryItemRelPath}
-          libraryItemId={tools.libraryItem.id}
-          shouldBackupAudioFiles={tools.shouldBackupAudioFiles}
-          trackCount={tools.tracks.length}
-        />
-      </div>
+            <ToolsInfoNotes
+              selectedTool={tools.selectedTool}
+              libraryItemRelPath={tools.libraryItemRelPath}
+              libraryItemId={tools.libraryItem.id}
+              shouldBackupAudioFiles={tools.shouldBackupAudioFiles}
+              trackCount={tools.tracks.length}
+            />
+          </div>
 
-      <div className="mx-auto w-full max-w-4xl">
-        <AudioTracksProgressTable tracks={tools.tracks} audioFilesEncoding={tools.audioFilesEncoding} audioFilesFinished={tools.audioFilesFinished} />
-      </div>
+          <div className="mx-auto w-full max-w-4xl">
+            <AudioTracksProgressTable tracks={tools.tracks} audioFilesEncoding={tools.audioFilesEncoding} audioFilesFinished={tools.audioFilesFinished} />
+          </div>
+        </>
+      )}
 
       {tools.confirmState && (
         <ConfirmDialog

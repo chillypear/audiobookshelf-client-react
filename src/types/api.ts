@@ -244,7 +244,7 @@ export interface UpdateUserResponse {
   user: User & { accessToken?: string }
 }
 
-interface LibraryFolder {
+export interface LibraryFolder {
   id: string
   fullPath: string
   libraryId: string
@@ -1495,6 +1495,18 @@ export interface M4bEncodeOptions {
   bitrate: string
   channels: string | number
   codec: string
+}
+
+/** Where the files of a book go when it is organized. `moves` has absolute paths and only files whose path changes. */
+export interface OrganizePlan {
+  currentPath: string | null
+  newPath: string | null
+  /** Every file is already where it belongs */
+  isOrganized: boolean
+  moves: { from: string; to: string }[]
+  warnings: string[]
+  /** Reasons why the book can't be organized, or why organizing it failed */
+  errors: { code: string; message: string }[]
 }
 
 export interface Task {
