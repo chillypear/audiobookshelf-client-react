@@ -63,7 +63,7 @@ describe('Organize after a match', () => {
 
   it('can be changed for one match', () => {
     mountMatch(true)
-    cy.contains('label', 'Organize Files').click()
+    cy.contains('[cy-id=checkbox-and-label-wrapper]', 'Organize Files').find('input').should('be.checked').click()
     submit()
     cy.get('@queue').should('not.have.been.called')
   })
