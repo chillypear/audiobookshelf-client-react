@@ -116,6 +116,10 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
         }
       }
 
+      if (type === 'organize') {
+        return filterDecode(encodedValue) === 'organized' ? t('LabelOrganized') : t('LabelNotOrganized')
+      }
+
       // Series filter - look up name from filterData
       if (type === 'series') {
         try {
@@ -452,6 +456,14 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
     // Share Open filter - only show for admin/root users on book libraries (podcasts don't have shares)
     if (isBook && user && ['admin', 'root'].includes(user.type)) {
       items.push({ text: t('LabelShareOpen'), value: 'share-open' })
+      items.push({
+        text: t('LabelToolsOrganize'),
+        value: 'organize',
+        subitems: [
+          { text: t('LabelOrganized'), value: `organize.${filterEncode('organized')}` },
+          { text: t('LabelNotOrganized'), value: `organize.${filterEncode('not-organized')}` }
+        ]
+      })
     }
 
     if (!isMobile) {

@@ -10,6 +10,8 @@ const settings: OrganizeSettings = {
   defaultTemplate: '{author}/{title}',
   fields: ['author', 'title'],
   examples: ['Jane Doe/Alone'],
+  organizeAfterMatch: false,
+  destinations: {},
   error: null
 }
 const folders = ['/new', '/audiobooks'].map((fullPath, index) => ({ id: `folder-${index}`, fullPath, libraryId: 'lib', updatedAt: 0 }))

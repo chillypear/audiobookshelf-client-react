@@ -22,7 +22,19 @@ export async function getOrganizeSettings(template?: string): Promise<OrganizeSe
 }
 
 export async function updateOrganizeTemplate(template: string): Promise<Result<OrganizeSettings>> {
-  return toResult(apiRequest<OrganizeSettings>('/api/tools/organize/settings', { method: 'PATCH', body: JSON.stringify({ template }) }))
+  return updateOrganizeSettings({ template })
+}
+
+/** Destinations are added to the saved ones */
+export async function updateOrganizeSettings(
+  changes: Partial<Pick<OrganizeSettings, 'template' | 'organizeAfterMatch' | 'destinations'>>
+): Promise<Result<OrganizeSettings>> {
+  return toResult(apiRequest<OrganizeSettings>('/api/tools/organize/settings', { method: 'PATCH', body: JSON.stringify(changes) }))
+}
+
+/** Organizes in the background, into the destination of the settings. The task of the book shows how it went. */
+export async function queueOrganize(libraryItemId: string): Promise<Result<unknown>> {
+  return toResult(apiRequest(`/api/tools/item/${encodeURIComponent(libraryItemId)}/organize/queue`, { method: 'POST' }))
 }
 
 interface BatchTarget {

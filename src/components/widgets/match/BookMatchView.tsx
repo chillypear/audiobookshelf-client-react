@@ -1,5 +1,6 @@
 'use client'
 
+import Checkbox from '@/components/ui/Checkbox'
 import { MultiSelectItem } from '@/components/ui/MultiSelect'
 import BaseMatchView from '@/components/widgets/match/BaseMatchView'
 import CheckboxMatchFieldEditor from '@/components/widgets/match/CheckboxMatchFieldEditor'
@@ -9,6 +10,7 @@ import SlateEditorMatchFieldEditor from '@/components/widgets/match/SlateEditorM
 import TextInputMatchFieldEditor from '@/components/widgets/match/TextInputMatchFieldEditor'
 import TwoStageMultiSelectMatchFieldEditor from '@/components/widgets/match/TwoStageMultiSelectMatchFieldEditor'
 import { useMultiSelectMatchField } from '@/hooks/useMultiSelectMatchField'
+import { useOrganizeAfterMatch } from '@/hooks/useOrganizeAfterMatch'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { getMatchBooleanValue, getMatchStringValue, processBookMatchData } from '@/lib/matchUtils'
 import { BookLibraryItem, BookSearchResult, isBookMedia, UpdateLibraryItemMediaPayload } from '@/types/api'
@@ -83,6 +85,7 @@ export default function BookMatchView({
   onApplied
 }: BookMatchViewProps) {
   const t = useTypeSafeTranslations()
+  const { isAvailable, isOrganizing, setIsOrganizing, organizeAfterMatch } = useOrganizeAfterMatch(libraryItemId)
   const [selectedMatch, setSelectedMatch] = useState<BookSearchResult>(() => processBookMatchData(selectedMatchOrig))
 
   // Factory function for field value handlers
@@ -246,7 +249,11 @@ export default function BookMatchView({
       buildMatchUpdatePayload={buildMatchUpdatePayload}
       selectedMatch={selectedMatch}
       onDone={onDone}
-      onApplied={onApplied}
+      onApplied={() => {
+        organizeAfterMatch()
+        onApplied?.()
+      }}
+      submitOptions={isAvailable && <Checkbox label={t('LabelToolsOrganize')} value={isOrganizing} onChange={setIsOrganizing} className="w-fit" />}
     >
       {({ selectedMatchUsage, createFieldUsageHandler }) => (
         <>
