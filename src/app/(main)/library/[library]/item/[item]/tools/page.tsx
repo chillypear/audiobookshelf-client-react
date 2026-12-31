@@ -1,5 +1,5 @@
 import AudiobookTools from '@/components/widgets/audiobook-tools/AudiobookTools'
-import { getCurrentUser, getData } from '@/lib/api'
+import { getCurrentUser, getData, getLibraries } from '@/lib/api'
 import { getLibraryItemOrNotFound } from '@/lib/notFound'
 import { namedPageMetadata } from '@/lib/pageMetadata'
 import { isUserAdminOrUp } from '@/lib/userPermissions'
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ToolsPageProps): Promise<Meta
 export default async function ToolsPage({ params, searchParams }: ToolsPageProps) {
   const { item: itemId, library: libraryIdFromRoute } = await params
   const { tool } = await searchParams
-  const [libraryItem, currentUser] = await getData(getLibraryItemOrNotFound(itemId, true), getCurrentUser())
+  const [libraryItem, currentUser, { libraries }] = await getData(getLibraryItemOrNotFound(itemId, true), getCurrentUser(), getLibraries())
 
   if (!libraryItem || !currentUser) {
     redirect('/library')
@@ -40,5 +40,7 @@ export default async function ToolsPage({ params, searchParams }: ToolsPageProps
     redirect(`${itemPath}/tools${toolQuery}`)
   }
 
-  return <AudiobookTools libraryItem={bookItem} />
+  const folders = libraries.find((library) => library.id === bookItem.libraryId)?.folders ?? []
+
+  return <AudiobookTools libraryItem={bookItem} folders={folders} />
 }

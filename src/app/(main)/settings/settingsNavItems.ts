@@ -12,6 +12,7 @@ export interface SettingsNavItemDef {
     | 'HeaderNotifications'
     | 'HeaderEmail'
     | 'HeaderItemMetadataUtils'
+    | 'HeaderOrganizeFiles'
     | 'HeaderRSSFeeds'
     | 'HeaderAuthentication'
   href: string
@@ -39,6 +40,7 @@ export const SETTINGS_NAV_ITEMS: SettingsNavItemDef[] = [
   { messageKey: 'HeaderNotifications', href: '/settings/notifications' },
   { messageKey: 'HeaderEmail', href: '/settings/email', moreInfoUrl: SETTINGS_MORE_INFO_URLS.email },
   { messageKey: 'HeaderItemMetadataUtils', href: '/settings/item-metadata-utils' },
+  { messageKey: 'HeaderOrganizeFiles', href: '/settings/organize' },
   { messageKey: 'HeaderRSSFeeds', href: '/settings/rss-feeds', moreInfoUrl: SETTINGS_MORE_INFO_URLS.rssFeeds },
   { messageKey: 'HeaderAuthentication', href: '/settings/authentication' }
 ]
