@@ -1514,6 +1514,10 @@ export interface OrganizeSettings {
   /** Used for every book */
   template: string
   defaultTemplate: string
+  /** Whether a book is organized when a match is chosen for it. Can be changed for each match */
+  organizeAfterMatch: boolean
+  /** Folder ids by library id */
+  destinations: Record<string, string>
   /** Names that a template can use */
   fields: string[]
   examples: string[]

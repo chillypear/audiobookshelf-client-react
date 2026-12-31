@@ -19,6 +19,8 @@ interface BaseMatchViewProps<TUsage extends { [key: string]: boolean }, TMatch> 
   onDone: () => void
   /** Called after a successful Submit (e.g. to switch to the Details section). */
   onApplied?: () => void
+  /** Shown next to the Submit button */
+  submitOptions?: React.ReactNode
   children: (props: {
     selectedMatchUsage: TUsage
     setSelectedMatchUsage: React.Dispatch<React.SetStateAction<TUsage>>
@@ -35,6 +37,7 @@ export default function BaseMatchView<TUsage extends { [key: string]: boolean },
   selectedMatch,
   onDone,
   onApplied,
+  submitOptions,
   children
 }: BaseMatchViewProps<TUsage, TMatch>) {
   const t = useTypeSafeTranslations()
@@ -182,8 +185,9 @@ export default function BaseMatchView<TUsage extends { [key: string]: boolean },
         </div>
       </div>
       <div
-        className={`border-border flex shrink-0 items-center justify-end border-t px-4 py-3 transition-shadow duration-200 ${showShadow ? 'box-shadow-md-up' : ''}`}
+        className={`border-border flex shrink-0 items-center justify-end gap-4 border-t px-4 py-3 transition-shadow duration-200 ${showShadow ? 'box-shadow-md-up' : ''}`}
       >
+        {submitOptions}
         <Btn type="submit" disabled={isPendingApply} loading={isPendingApply} onClick={handleSubmitMatchUpdate}>
           {t('ButtonSubmit')}
         </Btn>
